@@ -1134,6 +1134,20 @@
     // Initialize
     applyScaleMode();
     renderScreen(currentScreenId);
+
+    // Clean embedded preview mode for landing page (?embed=1)
+    try {
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        const s = document.createElement('style');
+        s.textContent = 'html, body { overflow: hidden !important; background: #0B0F19 !important; scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }';
+        document.head.appendChild(s);
+        scaleMode = 'fit-both';
+        applyScaleMode();
+        isPrototypeStarted = true;
+        if (startScreenOverlay) startScreenOverlay.classList.remove('visible');
+        renderScreen(currentScreenId);
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
