@@ -212,31 +212,58 @@
 
     /* Interactive Preview Frame */
     .preview-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.92) 0%, rgba(11, 15, 25, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 24px;
-      padding: 16px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px var(--primary-glow);
-      max-width: 880px;
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.65), 0 0 60px rgba(99, 102, 241, 0.18);
+      max-width: 920px;
       margin: 0 auto;
       overflow: hidden;
+      text-align: left;
     }
 
     .preview-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      gap: 12px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.02);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       color: var(--text-dim);
+      white-space: nowrap;
     }
+
+    .preview-url {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 4px 12px;
+      border-radius: 999px;
+      color: #cbd5e1;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .preview-open-link {
+      color: #818cf8;
+      text-decoration: none;
+      font-weight: 600;
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-size: 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+    .preview-open-link:hover { color: #a5b4fc; }
 
     .browser-dots {
       display: flex;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .dot {
@@ -249,92 +276,130 @@
     .dot-yellow { background: #f59e0b; }
     .dot-green { background: #10b981; }
 
-    .preview-content {
-      background: #000;
-      border-radius: 12px;
-      height: 420px;
-      display: flex;
+    .preview-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
       align-items: center;
-      justify-content: center;
-      position: relative;
-      background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+      gap: 40px;
+      padding: 36px 40px;
+      background:
+        radial-gradient(circle at 28% 50%, rgba(99, 102, 241, 0.2) 0%, transparent 55%),
+        radial-gradient(circle at 75% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+        #070b14;
     }
 
-    .mockup-phone {
-      width: 220px;
-      height: 380px;
-      background: #1e293b;
-      border-radius: 36px;
-      border: 4px solid #334155;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
-      position: relative;
-      overflow: hidden;
+    .demo-copy {
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
     }
 
-    .phone-screen {
-      flex: 1;
-      background: #0f172a;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      position: relative;
-    }
-
-    .mockup-app-bar {
-      height: 24px;
-      display: flex;
-      justify-content: space-between;
+    .live-pill {
+      display: inline-flex;
       align-items: center;
-      font-size: 10px;
-      color: #94a3b8;
-    }
-
-    .mockup-banner {
-      height: 110px;
-      background: linear-gradient(135deg, #6366f1, #06b6d4);
-      border-radius: 16px;
-      padding: 12px;
-      color: white;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-
-    .mockup-row {
-      display: flex;
       gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
     }
 
-    .mockup-card {
-      flex: 1;
-      height: 60px;
-      background: #1e293b;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .mockup-cursor {
-      position: absolute;
-      top: 55%;
-      left: 60%;
-      width: 28px;
-      height: 28px;
+    .live-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: rgba(99, 102, 241, 0.4);
-      border: 2px solid #a5b4fc;
-      transform: translate(-50%, -50%);
-      box-shadow: 0 0 15px rgba(99, 102, 241, 0.8);
-      animation: pulse 2s infinite ease-in-out;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
     }
 
-    @keyframes pulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.9; }
-      50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.5; }
+    .demo-copy h3 {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: #fff;
+    }
+
+    .demo-copy p {
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .demo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .demo-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .demo-hint {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .live-phone-frame {
+      width: 300px;
+      height: 610px;
+      border-radius: 42px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2b3548 0%, #0f172a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.2);
+      position: relative;
+    }
+
+    .live-phone-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 32px;
+      background: #0b0f19;
+      display: block;
+    }
+
+    @media (max-width: 780px) {
+      .preview-showcase {
+        grid-template-columns: 1fr;
+        padding: 28px 20px;
+        gap: 28px;
+        text-align: center;
+      }
+      .demo-copy {
+        align-items: center;
+      }
+      .demo-chips {
+        justify-content: center;
+      }
+      .preview-url {
+        display: none;
+      }
+      .live-phone-frame {
+        width: 280px;
+        height: 570px;
+      }
     }
 
     /* Features Grid */
@@ -701,8 +766,7 @@
         <a href="#pricing" class="btn btn-secondary btn-lg">Upgrade to Pro ($5/mo)</a>
       </div>
 
-      <!-- Preview Mockup -->
-      <a href="demo.html" target="_blank" style="text-decoration:none; color:inherit; display:block;" title="Open interactive FastPath HTML export">
+      <!-- Live Interactive Export Showcase -->
       <div class="preview-card">
         <div class="preview-header">
           <div class="browser-dots">
@@ -710,31 +774,37 @@
             <div class="dot dot-yellow"></div>
             <div class="dot dot-green"></div>
           </div>
-          <div>demo.html — Real FastPath Export (Click to Launch)</div>
-          <div style="color: #818CF8; font-weight: 600;">Open Demo ↗</div>
+          <div class="preview-url">demo.html • 69 KB • 100% offline</div>
+          <a href="demo.html" target="_blank" class="preview-open-link">Fullscreen ↗</a>
         </div>
-        <div class="preview-content">
-          <div class="mockup-phone">
-            <div class="phone-screen">
-              <div class="mockup-app-bar">
-                <span>9:41</span>
-                <span>5G 100%</span>
-              </div>
-              <div class="mockup-banner">
-                <div>FastPath Mobile</div>
-                <div style="font-size: 10px; font-weight: 400; opacity: 0.8;">Interactive Gesture Engine</div>
-              </div>
-              <div class="mockup-row">
-                <div class="mockup-card"></div>
-                <div class="mockup-card"></div>
-              </div>
-              <div class="mockup-card" style="height: 100px;"></div>
-              <div class="mockup-cursor"></div>
+        <div class="preview-showcase">
+          <div class="phone-stage">
+            <div class="live-phone-frame">
+              <iframe src="demo.html" title="FastPath Live Prototype Demo" loading="lazy"></iframe>
             </div>
+          </div>
+          <div class="demo-copy">
+            <div class="live-pill">
+              <span class="live-dot"></span>
+              Real Exported HTML File
+            </div>
+            <h3>Click through a real export right here</h3>
+            <p>
+              This phone is running an actual single-file HTML prototype exported by FastPath — no Figma viewer, no login wall, no cloud backend.
+            </p>
+            <div class="demo-chips">
+              <span class="demo-chip">5 linked screens</span>
+              <span class="demo-chip">Bottom-sheet overlay</span>
+              <span class="demo-chip">60 FPS touch physics</span>
+              <span class="demo-chip">69 KB total</span>
+            </div>
+            <a href="demo.html" target="_blank" class="btn btn-primary btn-lg" style="margin-top: 6px;">
+              Open Fullscreen Demo ↗
+            </a>
+            <div class="demo-hint">Tap “Start Prototype” inside the phone to test navigation &amp; overlays.</div>
           </div>
         </div>
       </div>
-      </a>
     </div>
   </section>
 
