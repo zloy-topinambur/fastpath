@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aura Pay — FastPath Live Demo" />
+  <meta name="application-name" content="Aura Pay — FastPath Live Demo" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Aura%20Pay%20%E2%80%94%20FastPath%20Live%20Demo%22%2C%22short_name%22%3A%22Aura%20Pay%20%E2%80%94%20F%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%7D" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    try {
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+        if (window.Telegram.WebApp.disableVerticalSwipes) {
+          window.Telegram.WebApp.disableVerticalSwipes();
+        }
+      }
+    } catch(e){}
+  </script>
+  <title>Aura Pay — FastPath Live Demo</title>
+  <style>
+    :root {
+      --viewport-width: 390px;
+      --viewport-height: 844px;
+      --viewport-aspect-ratio: 0.462085;
+    }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* FIT-WIDTH MODE (Default): 100vw, natural window vertical scroll */
+    html.mode-fit-width, body.mode-fit-width {
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-stage.mode-fit-width {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .screen-wrapper.mode-fit-width {
+      position: relative;
+      width: 100%;
+    }
+
+    /* FIT-BOTH MODE: Cropped to 1 Viewport, no page scroll, strictly contained */
+    html.mode-fit-both, body.mode-fit-both {
+      overflow: hidden !important;
+      height: 100% !important;
+      height: 100dvh !important;
+    }
+    .mobile-stage.mode-fit-both {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    .screen-wrapper.mode-fit-both {
+      position: relative;
+      width: min(100vw, calc(100dvh * var(--viewport-aspect-ratio))) !important;
+      height: min(100dvh, calc(100vw / var(--viewport-aspect-ratio))) !important;
+      aspect-ratio: var(--viewport-aspect-ratio) !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      touch-action: pan-y !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    .screen-wrapper.mode-fit-both::-webkit-scrollbar {
+      display: none !important;
+    }
+
+    .screen-view {
+      position: relative;
+      width: 100%;
+    }
+    .screen-image {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+    .hotspots-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .hotspot.visible-hint {
+      border: 1.5px dashed rgba(59, 130, 246, 0.65);
+      background-color: rgba(59, 130, 246, 0.15);
+    }
+
+    /* OVERLAYS: Clean, zero extra styles, exact Figma spec alignment */
+    /* Backdrop height = scaled Figma viewport, NOT browser viewport */
+    .mobile-stage.mode-fit-width .proto-overlay-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: min(calc(100vw / var(--viewport-aspect-ratio)), 100dvh);
+      z-index: 500;
+      display: none;
+      pointer-events: auto;
+      box-sizing: border-box;
+      background-color: transparent;
+    }
+    .mobile-stage.mode-fit-both .proto-overlay-backdrop {
+      position: absolute;
+      width: min(100vw, calc(100dvh * var(--viewport-aspect-ratio))) !important;
+      height: min(100dvh, calc(100vw / var(--viewport-aspect-ratio))) !important;
+      aspect-ratio: var(--viewport-aspect-ratio) !important;
+      max-width: 100vw !important;
+      max-height: 100dvh !important;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 500;
+      display: none;
+      pointer-events: auto;
+      box-sizing: border-box;
+      background-color: transparent;
+    }
+    .proto-overlay-backdrop.visible {
+      display: flex !important;
+    }
+    .proto-overlay-backdrop.pos-center {
+      align-items: center;
+      justify-content: center;
+    }
+    .proto-overlay-backdrop.pos-top-center,
+    .proto-overlay-backdrop.pos-top {
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .proto-overlay-backdrop.pos-top-left {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .proto-overlay-backdrop.pos-top-right {
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+    .proto-overlay-backdrop.pos-bottom-center,
+    .proto-overlay-backdrop.pos-bottom {
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .proto-overlay-backdrop.pos-bottom-left {
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+    .proto-overlay-backdrop.pos-bottom-right {
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    /* MANUAL OVERLAY (inside screen-view) */
+    .manual-overlay-container {
+      position: absolute;
+      z-index: 400;
+      display: none;
+      pointer-events: auto;
+      box-sizing: border-box;
+    }
+    .manual-overlay-container.visible {
+      display: block !important;
+    }
+    .manual-overlay-sheet {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .manual-overlay-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* OVERLAY SHEET: ZERO EXTRA STYLES */
+    .proto-overlay-sheet {
+      position: relative;
+      max-width: 100%;
+      box-sizing: border-box;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      pointer-events: auto;
+    }
+    .proto-overlay-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* SUBTLE TOUCH FEEDBACK & REMOTE ZOOM TRACKING */
+    /* Gentle, soft ripple on release: stays under finger pad (~40px max) */
+    .tap-ripple {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 100000;
+      transform: translate(-50%, -50%);
+      animation: rippleGentle 0.26s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+      box-sizing: border-box;
+    }
+    @keyframes rippleGentle {
+      0% { width: 16px; height: 16px; opacity: 0.45; transform: translate(-50%, -50%) scale(0.8); }
+      100% { width: 40px; height: 40px; opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    /* Active Touch Pointer: compact 28px, sits completely under finger pad, soft glow */
+    .touch-cursor {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      transition: transform 0.08s ease-out, opacity 0.08s ease-out;
+      box-sizing: border-box;
+    }
+    .touch-cursor.visible {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* Delicate drag trail: small 8px soft particles */
+    .touch-trail {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      animation: trailSoft 0.22s ease-out forwards;
+      box-sizing: border-box;
+    }
+    @keyframes trailSoft {
+      0% { opacity: 0.4; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    }
+
+    /* START SCREEN CARD (Settings) */
+    .start-screen-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .start-screen-overlay.visible { display: flex; }
+    .start-screen-card {
+      width: 100%;
+      max-width: 360px;
+      background: #111827;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .start-card-title { font-size: 16px; font-weight: 700; color: #f3f4f6; }
+    .start-card-subtitle { font-size: 11px; color: #9ca3af; }
+
+    /* Segment Control for Scale Mode */
+    .scale-mode-group { display: flex; flex-direction: column; gap: 6px; }
+    .start-section-label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    .segment-control {
+      display: flex;
+      background: #1f2937;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .segment-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .segment-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    .scale-mode-hint { font-size: 10px; color: #64748b; line-height: 1.4; }
+
+    .color-group { display: flex; flex-direction: column; gap: 8px; }
+    .palette-row { display: flex; gap: 8px; align-items: center; }
+    .color-swatch {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; padding: 2px;
+      background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .color-swatch.active { border-color: #3b82f6; }
+    .swatch-fill { width: 100%; height: 100%; border-radius: 50%; }
+    .setting-item { display: flex; align-items: center; justify-content: space-between; cursor: pointer; padding: 4px 0; }
+    .setting-text strong { display: block; font-size: 13px; color: #f3f4f6; }
+    .setting-text span { display: block; font-size: 11px; color: #9ca3af; }
+    .switch-toggle { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch-toggle input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute; cursor: pointer; inset: 0; background: #374151; border-radius: 24px; transition: 0.2s;
+    }
+    .switch-slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: white; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .switch-slider { background: #2563eb; }
+    input:checked + .switch-slider:before { transform: translateX(20px); }
+    .btn-start {
+      background: #2563eb; color: #fff; border: none; padding: 12px 16px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .start-card-hint { font-size: 11px; color: #64748b; text-align: center; }
+  </style>
+</head>
+<body class="mode-fit-width">
+  <div class="mobile-stage mode-fit-width" id="stage">
+    <div class="screen-wrapper mode-fit-width" id="screen-wrapper">
+      <div id="screen-view-current" class="screen-view">
+        <img id="current-screen-img" class="screen-image" src="" alt="Screen" />
+        <div id="current-hotspots-container" class="hotspots-layer"></div>
+        <!-- MANUAL OVERLAY (scrolls with screen content) -->
+        <div id="manual-overlay-container" class="manual-overlay-container">
+          <div id="manual-overlay-sheet" class="manual-overlay-sheet">
+            <img id="manual-overlay-img" class="manual-overlay-img" alt="Overlay" />
+            <div id="manual-overlay-hotspots" class="hotspots-layer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEWPORT-PINNED OVERLAY (CENTER, TOP_*, BOTTOM_*) -->
+    <div id="proto-overlay-backdrop" class="proto-overlay-backdrop">
+      <div id="proto-overlay-sheet" class="proto-overlay-sheet">
+        <img id="proto-overlay-img" class="proto-overlay-img" alt="Overlay" />
+        <div id="proto-overlay-hotspots" class="hotspots-layer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Overlay (Shown on launch and on 3-finger tap / R key) -->
+  <div class="start-screen-overlay visible" id="start-screen-overlay">
+    <div class="start-screen-card">
+      <div class="start-card-header">
+        <h2 class="start-card-title">Prototype Settings</h2>
+        <p class="start-card-subtitle">FastPath Mobile Prototype</p>
+      </div>
+
+      <!-- PROTO DISPLAY TYPE: APP vs WEB -->
+      <div class="scale-mode-group">
+        <span class="start-section-label">Testing Mode</span>
+        <div class="segment-control">
+          <button type="button" class="segment-btn active" id="btn-proto-app">📱 Mobile App</button>
+          <button type="button" class="segment-btn" id="btn-proto-web">🌐 Mobile Web</button>
+        </div>
+        <p class="scale-mode-hint" id="proto-type-hint">App mode hides browser chrome for realistic testing.</p>
+      </div>
+
+      <!-- SCALE MODE SELECTOR -->
+      <div class="scale-mode-group">
+        <span class="start-section-label">Scaling</span>
+        <div class="segment-control">
+          <button type="button" class="segment-btn active" data-scale="fit-width" id="btn-scale-width">Fit Width</button>
+          <button type="button" class="segment-btn" data-scale="fit-both" id="btn-scale-both">Fit Screen</button>
+        </div>
+        <p class="scale-mode-hint">Default fits screen width. Use "Fit Screen" to constrain height to single viewport.</p>
+      </div>
+
+      <div class="color-group">
+        <span class="start-section-label">Touch Circle Color</span>
+        <div class="palette-row" id="palette-row">
+          <button type="button" class="color-swatch active" data-hex="#ffffff" data-bg="rgba(255, 255, 255, 0.35)" data-glow="rgba(255, 255, 255, 0.65)" aria-label="White"><span class="swatch-fill" style="background-color: #ffffff;"></span></button>
+          <button type="button" class="color-swatch" data-hex="#3b82f6" data-bg="rgba(59, 130, 246, 0.35)" data-glow="rgba(59, 130, 246, 0.65)" aria-label="Blue"><span class="swatch-fill" style="background-color: #3b82f6;"></span></button>
+          <button type="button" class="color-swatch" data-hex="#10b981" data-bg="rgba(16, 185, 129, 0.35)" data-glow="rgba(16, 185, 129, 0.65)" aria-label="Green"><span class="swatch-fill" style="background-color: #10b981;"></span></button>
+          <button type="button" class="color-swatch" data-hex="#ef4444" data-bg="rgba(239, 68, 68, 0.35)" data-glow="rgba(239, 68, 68, 0.65)" aria-label="Red"><span class="swatch-fill" style="background-color: #ef4444;"></span></button>
+          <button type="button" class="color-swatch" data-hex="#f59e0b" data-bg="rgba(245, 158, 11, 0.35)" data-glow="rgba(245, 158, 11, 0.65)" aria-label="Orange"><span class="swatch-fill" style="background-color: #f59e0b;"></span></button>
+        </div>
+      </div>
+
+      <label class="setting-item" for="toggle-ripples">
+        <div class="setting-text">
+          <strong>Touch & Gesture Tracking</strong>
+          <span>Tap circles & motion trail (visible in Zoom)</span>
+        </div>
+        <div class="switch-toggle">
+          <input type="checkbox" id="toggle-ripples" checked />
+          <span class="switch-slider"></span>
+        </div>
+      </label>
+
+      <label class="setting-item" for="toggle-hotspots">
+        <div class="setting-text">
+          <strong>Highlight Hotspots</strong>
+          <span>Always display interactive click boundaries</span>
+        </div>
+        <div class="switch-toggle">
+          <input type="checkbox" id="toggle-hotspots" />
+          <span class="switch-slider"></span>
+        </div>
+      </label>
+
+      <button class="btn-start" id="btn-start-prototype">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span id="btn-start-prototype-text">Start Prototype</span>
+      </button>
+
+      <div class="start-card-hint">
+        <span>Triple-finger tap or 'R' key to reset settings</span>
+        <div style="margin-top: 6px; font-size: 11px; color: #94a3b8; line-height: 1.4;">
+          📲 How to launch as full app: in Safari tap Share ➔ "Add to Home Screen"
+        </div>
+        <div style="margin-top: 8px; font-size: 10px; color: #64748b; text-align: center;">⚡ FastPath Free Trial</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCREEN_ORDER = ["welcome","home","success","cards","send-sheet"];
+    const SCREENS = {"welcome":{"id":"welcome","name":"01 Welcome","width":390,"height":844,"image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiB2aWV3Qm94PSIwIDAgMzkwIDg0NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnMSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE3MUEzOCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZ2xvdzEiIGN4PSI1MCUiIGN5PSIzMiUiIHI9IjU1JSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM2MzY2RjEiIHN0b3Atb3BhY2l0eT0iMC40NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwQjBGMTkiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYnRuMSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNjM2NkYxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzRGNDZFNSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2FyZDEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzYzNjZGMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjU1JSIgc3RvcC1jb2xvcj0iIzhCNUNGNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNkI2RDQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiBmaWxsPSJ1cmwoI2JnMSkiLz4KICA8cmVjdCB3aWR0aD0iMzkwIiBoZWlnaHQ9Ijg0NCIgZmlsbD0idXJsKCNnbG93MSkiLz4KICA8IS0tIFN0YXR1cyBiYXIgLS0+CiAgPHRleHQgeD0iMjgiIHk9IjM0IiBmaWxsPSIjRjhGQUZDIiBmb250LWZhbWlseT0iSW50ZXIsIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiPjk6NDE8L3RleHQ+CiAgPHJlY3QgeD0iMzI4IiB5PSIyMiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjEyIiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjhGQUZDIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxyZWN0IHg9IjMzMCIgeT0iMjQiIHdpZHRoPSIxNyIgaGVpZ2h0PSI4IiByeD0iMS41IiBmaWxsPSIjRjhGQUZDIi8+CiAgPHJlY3QgeD0iMzUzIiB5PSIyNS41IiB3aWR0aD0iMiIgaGVpZ2h0PSI1IiByeD0iMSIgZmlsbD0iI0Y4RkFGQyIvPgogIDwhLS0gQnJhbmQgcGlsbCAtLT4KICA8cmVjdCB4PSIxMzIiIHk9Ijg0IiB3aWR0aD0iMTI2IiBoZWlnaHQ9IjMyIiByeD0iMTYiIGZpbGw9InJnYmEoOTksMTAyLDI0MSwwLjE4KSIgc3Ryb2tlPSJyZ2JhKDE2NSwxODAsMjUyLDAuMzUpIi8+CiAgPHRleHQgeD0iMTk1IiB5PSIxMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDN0QyRkUiIGZvbnQtZmFtaWx5PSJJbnRlciwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCI+4pqhIEF1cmEgUGF5PC90ZXh0PgogIDwhLS0gSGVybyBGbG9hdGluZyBDYXJkIC0tPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQwLCAxNzUpIHJvdGF0ZSgtNCAxNTUgOTUpIj4KICAgIDxyZWN0IHdpZHRoPSIzMTAiIGhlaWdodD0iMTkwIiByeD0iMjIiIGZpbGw9InVybCgjY2FyZDEpIi8+CiAgICA8Y2lyY2xlIGN4PSIyNjUiIGN5PSI0MCIgcj0iMjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4yKSIvPgogICAgPGNpcmNsZSBjeD0iMjQ1IiBjeT0iNDAiIHI9IjIyIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMTIpIi8+CiAgICA8dGV4dCB4PSIyNiIgeT0iNDYiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44NSkiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCI+QVVSQSBWSVJUVUFMPC90ZXh0PgogICAgPHRleHQgeD0iMjYiIHk9IjExNCIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMiI+4oCi4oCi4oCi4oCiIOKAouKAouKAouKAoiDigKLigKLigKLigKIgNDgyOTwvdGV4dD4KICAgIDx0ZXh0IHg9IjI2IiB5PSIxNjAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj5CQUxBTkNFPC90ZXh0PgogICAgPHRleHQgeD0iMjYiIHk9IjE3NyIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj4kMTQsODIwLjUwPC90ZXh0PgogICAgPHRleHQgeD0iMjg0IiB5PSIxNzIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjYwMCI+MDkvMjk8L3RleHQ+CiAgPC9nPgogIDwhLS0gSGVhZGxpbmUgLS0+CiAgPHRleHQgeD0iMTk1IiB5PSI0NjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMCIgZm9udC13ZWlnaHQ9IjgwMCI+QmFua2luZyBidWlsdDwvdGV4dD4KICA8dGV4dCB4PSIxOTUiIHk9IjUwNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjMwIiBmb250LXdlaWdodD0iODAwIj5mb3IgaW5zdGFudCBmbG93PC90ZXh0PgogIDx0ZXh0IHg9IjE5NSIgeT0iNTQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LWZhbWlseT0iSW50ZXIsIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiPlRyYWNrIHNwZW5kaW5nLCBzZW5kIG1vbmV5IGluIHNlY29uZHMsPC90ZXh0PgogIDx0ZXh0IHg9IjE5NSIgeT0iNTY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LWZhbWlseT0iSW50ZXIsIC1hcHBsZS1zeXN0ZW0sIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiPmFuZCBwcmV2aWV3IGNhcmRzIHJpZ2h0IGZyb20geW91ciBwaG9uZS48L3RleHQ+CiAgPCEtLSBEZW1vIGJhZGdlIC0tPgogIDx0ZXh0IHg9IjE5NSIgeT0iNjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjQ3NDhCIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPkludGVyYWN0aXZlIEZhc3RQYXRoIEhUTUwgRXhwb3J0IOKAoiBUYXAgYnV0dG9uIGJlbG93PC90ZXh0PgogIDwhLS0gUHJpbWFyeSBDVEEgQnV0dG9uICh4OiAyNC4uMzY2LCB5OiA2OTAuLjc0OCkgLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjY5MCIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI1OCIgcng9IjE2IiBmaWxsPSJ1cmwoI2J0bjEpIi8+CiAgPHRleHQgeD0iMTk1IiB5PSI3MjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgLWFwcGxlLXN5c3RlbSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCI+R2V0IFN0YXJ0ZWQgIOKGkjwvdGV4dD4KICA8IS0tIFNlY29uZGFyeSB0ZXh0IC0tPgogIDx0ZXh0IHg9IjE5NSIgeT0iNzgyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODE4Q0Y4IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiPlNpZ24gaW4gdG8gZXhpc3RpbmcgYWNjb3VudDwvdGV4dD4KICA8IS0tIEhvbWUgaW5kaWNhdG9yIC0tPgogIDxyZWN0IHg9IjEyOCIgeT0iODIyIiB3aWR0aD0iMTM0IiBoZWlnaHQ9IjUiIHJ4PSIyLjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4yOCkiLz4KPC9zdmc+","hotspots":[{"id":"hs-start","action":"NAVIGATE","target":"home","xPercent":6,"yPercent":81.5,"widthPercent":88,"heightPercent":7.5},{"id":"hs-signin","action":"NAVIGATE","target":"home","xPercent":20,"yPercent":90,"widthPercent":60,"heightPercent":5}]},"home":{"id":"home","name":"02 Home Dashboard","width":390,"height":844,"image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiB2aWV3Qm94PSIwIDAgMzkwIDg0NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnMiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBGMTcyQSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2FyZDIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzRGNDZFNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNkI2RDQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiBmaWxsPSJ1cmwoI2JnMikiLz4KICA8IS0tIFN0YXR1cyBiYXIgLS0+CiAgPHRleHQgeD0iMjgiIHk9IjM0IiBmaWxsPSIjRjhGQUZDIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiPjk6NDE8L3RleHQ+CiAgPHJlY3QgeD0iMzI4IiB5PSIyMiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjEyIiByeD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRjhGQUZDIiBzdHJva2Utd2lkdGg9IjEuNSIvPgogIDxyZWN0IHg9IjMzMCIgeT0iMjQiIHdpZHRoPSIxNyIgaGVpZ2h0PSI4IiByeD0iMS41IiBmaWxsPSIjRjhGQUZDIi8+CiAgPCEtLSBIZWFkZXIgLS0+CiAgPHRleHQgeD0iMjQiIHk9IjgyIiBmaWxsPSIjOTRBM0I4IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiPkdvb2QgbW9ybmluZzwvdGV4dD4KICA8dGV4dCB4PSIyNCIgeT0iMTA4IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI4MDAiPkFsZXggTW9yZ2FuPC90ZXh0PgogIDxjaXJjbGUgY3g9IjM0NCIgY3k9IjkyIiByPSIyMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMSkiLz4KICA8dGV4dCB4PSIzNDQiIHk9Ijk4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVCNEZDIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiPkFNPC90ZXh0PgogIDwhLS0gQmFsYW5jZSBDYXJkICh0YXBwYWJsZSAtPiBDYXJkIERldGFpbHMpIC0tPgogIDxyZWN0IHg9IjI0IiB5PSIxMzgiIHdpZHRoPSIzNDIiIGhlaWdodD0iMTc2IiByeD0iMjIiIGZpbGw9InVybCgjY2FyZDIpIi8+CiAgPHRleHQgeD0iNDgiIHk9IjE3NiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjg1KSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIj5UT1RBTCBCQUxBTkNFPC90ZXh0PgogIDx0ZXh0IHg9IjQ4IiB5PSIyMjIiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNiIgZm9udC13ZWlnaHQ9IjgwMCI+JDE0LDgyMC41MDwvdGV4dD4KICA8cmVjdCB4PSI0OCIgeT0iMjQ2IiB3aWR0aD0iOTYiIGhlaWdodD0iMjYiIHJ4PSIxMyIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIpIi8+CiAgPHRleHQgeD0iOTYiIHk9IjI2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj7ihpcgKzEyLjQlIG1vPC90ZXh0PgogIDx0ZXh0IHg9IjM0MiIgeT0iMjY0IiB0ZXh0LWFuY2hvcj0iZW5kIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiPlZpZXcgQ2FyZCDihpI8L3RleHQ+CiAgPCEtLSBRdWljayBBY3Rpb25zIChTZW5kID0gT3ZlcmxheSEpIC0tPgogIDxyZWN0IHg9IjI0IiB5PSIzMzgiIHdpZHRoPSIxMDYiIGhlaWdodD0iNzQiIHJ4PSIxNiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSJyZ2JhKDk5LDEwMiwyNDEsMC40NSkiLz4KICA8dGV4dCB4PSI3NyIgeT0iMzcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODE4Q0Y4IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiPuKGkTwvdGV4dD4KICA8dGV4dCB4PSI3NyIgeT0iMzk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiPlNlbmQ8L3RleHQ+CgogIDxyZWN0IHg9IjE0MiIgeT0iMzM4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9Ijc0IiByeD0iMTYiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA2KSIvPgogIDx0ZXh0IHg9IjE5NSIgeT0iMzcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMzREMzk5IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiPuKGkzwvdGV4dD4KICA8dGV4dCB4PSIxOTUiIHk9IjM5NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIj5SZWNlaXZlPC90ZXh0PgoKICA8cmVjdCB4PSIyNjAiIHk9IjMzOCIgd2lkdGg9IjEwNiIgaGVpZ2h0PSI3NCIgcng9IjE2IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wNikiLz4KICA8dGV4dCB4PSIzMTMiIHk9IjM3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzM4QkRGOCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIj7wn5KzPC90ZXh0PgogIDx0ZXh0IHg9IjMxMyIgeT0iMzk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI2MDAiPkNhcmRzPC90ZXh0PgoKICA8IS0tIFJlY2VudCBBY3Rpdml0eSAtLT4KICA8dGV4dCB4PSIyNCIgeT0iNDU2IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiPlJlY2VudCBBY3Rpdml0eTwvdGV4dD4KICA8dGV4dCB4PSIzNjYiIHk9IjQ1NiIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iIzgxOENGOCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIj5TZWUgYWxsPC90ZXh0PgoKICA8IS0tIFR4IDEgLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjQ3NiIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI2OCIgcng9IjE2IiBmaWxsPSIjMTYxQzJEIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz4KICA8cmVjdCB4PSIzOCIgeT0iNDkwIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0icmdiYSg5OSwxMDIsMjQxLDAuMTgpIi8+CiAgPHRleHQgeD0iNTgiIHk9IjUxNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1QjRGQyIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ij7inKY8L3RleHQ+CiAgPHRleHQgeD0iOTIiIHk9IjUwNiIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIj5GaWdtYSBQcm8gUGxhbjwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNTI1IiBmaWxsPSIjNjQ3NDhCIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPlRvZGF5LCAxMDoyNCBBTTwvdGV4dD4KICA8dGV4dCB4PSIzNDgiIHk9IjUxNSIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj4tJDE1LjAwPC90ZXh0PgoKICA8IS0tIFR4IDIgLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjU1NiIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI2OCIgcng9IjE2IiBmaWxsPSIjMTYxQzJEIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz4KICA8cmVjdCB4PSIzOCIgeT0iNTcwIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0icmdiYSgxNiwxODUsMTI5LDAuMTgpIi8+CiAgPHRleHQgeD0iNTgiIHk9IjU5NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzM0RDM5OSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ij4kPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSI1ODYiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCI+Q2xpZW50IFBheW91dDwvdGV4dD4KICA8dGV4dCB4PSI5MiIgeT0iNjA1IiBmaWxsPSIjNjQ3NDhCIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiPlllc3RlcmRheSwgNDoxMiBQTTwvdGV4dD4KICA8dGV4dCB4PSIzNDgiIHk9IjU5NSIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iIzM0RDM5OSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj4rJDIsNDAwLjAwPC90ZXh0PgoKICA8IS0tIFR4IDMgLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjYzNiIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI2OCIgcng9IjE2IiBmaWxsPSIjMTYxQzJEIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz4KICA8cmVjdCB4PSIzOCIgeT0iNjUwIiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0icmdiYSgyNDUsMTU4LDExLDAuMTgpIi8+CiAgPHRleHQgeD0iNTgiIHk9IjY3NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZCQkYyNCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2Ij7imJU8L3RleHQ+CiAgPHRleHQgeD0iOTIiIHk9IjY2NiIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNjAwIj5CbHVlIEJvdHRsZSBDb2ZmZWU8L3RleHQ+CiAgPHRleHQgeD0iOTIiIHk9IjY4NSIgZmlsbD0iIzY0NzQ4QiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj5EZWMgMjQsIDg6NTAgQU08L3RleHQ+CiAgPHRleHQgeD0iMzQ4IiB5PSI2NzUiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCI+LSQ2LjgwPC90ZXh0PgoKICA8IS0tIEJvdHRvbSBUYWIgQmFyIC0tPgogIDxyZWN0IHg9IjAiIHk9Ijc1NiIgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4OCIgZmlsbD0iIzBCMEYxOSIvPgogIDxsaW5lIHgxPSIwIiB5MT0iNzU2IiB4Mj0iMzkwIiB5Mj0iNzU2IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wOCkiLz4KICA8dGV4dCB4PSI3MiIgeT0iNzk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODE4Q0Y4IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiPkhvbWU8L3RleHQ+CiAgPHRleHQgeD0iMTk1IiB5PSI3OTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NDc0OEIiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiI+Q2FyZHM8L3RleHQ+CiAgPHRleHQgeD0iMzE4IiB5PSI3OTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NDc0OEIiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiI+U2VuZDwvdGV4dD4KICA8cmVjdCB4PSIxMjgiIHk9IjgyMiIgd2lkdGg9IjEzNCIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMjgpIi8+Cjwvc3ZnPg==","hotspots":[{"id":"hs-card","action":"NAVIGATE","target":"cards","xPercent":6,"yPercent":16,"widthPercent":88,"heightPercent":21},{"id":"hs-send","action":"OVERLAY","target":"send-sheet","overlayPosition":"BOTTOM_CENTER","closeOnClickOutside":true,"xPercent":6,"yPercent":40,"widthPercent":27,"heightPercent":9},{"id":"hs-cards-btn","action":"NAVIGATE","target":"cards","xPercent":66.5,"yPercent":40,"widthPercent":27,"heightPercent":9},{"id":"hs-tab-cards","action":"NAVIGATE","target":"cards","xPercent":38,"yPercent":89.5,"widthPercent":24,"heightPercent":7},{"id":"hs-tab-send","action":"OVERLAY","target":"send-sheet","overlayPosition":"BOTTOM_CENTER","closeOnClickOutside":true,"xPercent":70,"yPercent":89.5,"widthPercent":24,"heightPercent":7}]},"cards":{"id":"cards","name":"03 Card Details","width":390,"height":844,"image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiB2aWV3Qm94PSIwIDAgMzkwIDg0NCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnMyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMEIwRjE5Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzExMTgyNyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2FyZDMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFFMUI0QiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjUwJSIgc3RvcC1jb2xvcj0iIzRGNDZFNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNkI2RDQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiBmaWxsPSJ1cmwoI2JnMykiLz4KICA8dGV4dCB4PSIyOCIgeT0iMzQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCI+OTo0MTwvdGV4dD4KICA8IS0tIFRvcCBCYXIgLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHJ4PSIxMiIgZmlsbD0iIzFFMjkzQiIvPgogIDx0ZXh0IHg9IjQ0IiB5PSI4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4Ij7ihpA8L3RleHQ+CiAgPHRleHQgeD0iMTk1IiB5PSI4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iNzAwIj5DYXJkIERldGFpbHM8L3RleHQ+CiAgPCEtLSBCaWcgQ2FyZCAtLT4KICA8cmVjdCB4PSIyNCIgeT0iMTI0IiB3aWR0aD0iMzQyIiBoZWlnaHQ9IjIwNiIgcng9IjIyIiBmaWxsPSJ1cmwoI2NhcmQzKSIvPgogIDx0ZXh0IHg9IjQ4IiB5PSIxNjQiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIj5WSVJUVUFMIERFQklUIOKAoiBBQ1RJVkU8L3RleHQ+CiAgPHRleHQgeD0iNDgiIHk9IjIzMiIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9InVpLW1vbm9zcGFjZSwgbW9ub3NwYWNlIiBmb250LXNpemU9IjIxIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMiI+NDUzMiAgODkxMCAgMjI0MSAgNDgyOTwvdGV4dD4KICA8dGV4dCB4PSI0OCIgeT0iMjgwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuNykiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+Q0FSREhPTERFUjwvdGV4dD4KICA8dGV4dCB4PSI0OCIgeT0iMzAwIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPkFMRVggTU9SR0FOPC90ZXh0PgogIDx0ZXh0IHg9IjM0MiIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0iZW5kIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuNykiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+VkFMSUQgVEhSVTwvdGV4dD4KICA8dGV4dCB4PSIzNDIiIHk9IjMwMCIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj4wOS8yOTwvdGV4dD4KICA8IS0tIFNwZW5kaW5nIExpbWl0IC0tPgogIDxyZWN0IHg9IjI0IiB5PSIzNTYiIHdpZHRoPSIzNDIiIGhlaWdodD0iMTA2IiByeD0iMTgiIGZpbGw9IiMxNjFDMkQiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA2KSIvPgogIDx0ZXh0IHg9IjQ2IiB5PSIzOTAiIGZpbGw9IiM5NEEzQjgiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyI+TW9udGhseSBTcGVuZGluZyBMaW1pdDwvdGV4dD4KICA8dGV4dCB4PSI0NiIgeT0iNDE4IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZvbnQtd2VpZ2h0PSI3MDAiPiQxLDI0MCA8dHNwYW4gZmlsbD0iIzY0NzQ4QiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjUwMCI+LyAkNSwwMDA8L3RzcGFuPjwvdGV4dD4KICA8cmVjdCB4PSI0NiIgeT0iNDM0IiB3aWR0aD0iMjk4IiBoZWlnaHQ9IjgiIHJ4PSI0IiBmaWxsPSIjMUUyOTNCIi8+CiAgPHJlY3QgeD0iNDYiIHk9IjQzNCIgd2lkdGg9Ijk0IiBoZWlnaHQ9IjgiIHJ4PSI0IiBmaWxsPSIjNjM2NkYxIi8+CiAgPCEtLSBTZXR0aW5ncyBSb3dzIC0tPgogIDxyZWN0IHg9IjI0IiB5PSI0ODYiIHdpZHRoPSIzNDIiIGhlaWdodD0iNTgiIHJ4PSIxNCIgZmlsbD0iIzE2MUMyRCIvPgogIDx0ZXh0IHg9IjQ2IiB5PSI1MjAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCI+Q29udGFjdGxlc3MgUGF5bWVudHM8L3RleHQ+CiAgPHJlY3QgeD0iMzA0IiB5PSI1MDEiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNiIgcng9IjEzIiBmaWxsPSIjNjM2NkYxIi8+CiAgPGNpcmNsZSBjeD0iMzM1IiBjeT0iNTE0IiByPSIxMCIgZmlsbD0iI0ZGRkZGRiIvPgoKICA8cmVjdCB4PSIyNCIgeT0iNTU2IiB3aWR0aD0iMzQyIiBoZWlnaHQ9IjU4IiByeD0iMTQiIGZpbGw9IiMxNjFDMkQiLz4KICA8dGV4dCB4PSI0NiIgeT0iNTkwIiBmaWxsPSIjRjhGQUZDIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI2MDAiPk9ubGluZSBUcmFuc2FjdGlvbnM8L3RleHQ+CiAgPHJlY3QgeD0iMzA0IiB5PSI1NzEiIHdpZHRoPSI0NCIgaGVpZ2h0PSIyNiIgcng9IjEzIiBmaWxsPSIjNjM2NkYxIi8+CiAgPGNpcmNsZSBjeD0iMzM1IiBjeT0iNTg0IiByPSIxMCIgZmlsbD0iI0ZGRkZGRiIvPgoKICA8cmVjdCB4PSIyNCIgeT0iNjI2IiB3aWR0aD0iMzQyIiBoZWlnaHQ9IjU4IiByeD0iMTQiIGZpbGw9IiMxNjFDMkQiLz4KICA8dGV4dCB4PSI0NiIgeT0iNjYwIiBmaWxsPSIjRjg3MTcxIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI2MDAiPkZyZWV6ZSBDYXJkPC90ZXh0PgogIDxyZWN0IHg9IjMwNCIgeT0iNjQxIiB3aWR0aD0iNDQiIGhlaWdodD0iMjYiIHJ4PSIxMyIgZmlsbD0iIzMzNDE1NSIvPgogIDxjaXJjbGUgY3g9IjMxNyIgY3k9IjY1NCIgcj0iMTAiIGZpbGw9IiNGRkZGRkYiLz4KCiAgPCEtLSBTZW5kIE1vbmV5IENUQSAtLT4KICA8cmVjdCB4PSIyNCIgeT0iNzE0IiB3aWR0aD0iMzQyIiBoZWlnaHQ9IjU0IiByeD0iMTYiIGZpbGw9IiM2MzY2RjEiLz4KICA8dGV4dCB4PSIxOTUiIHk9Ijc0NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj5TZW5kIE1vbmV5PC90ZXh0PgogIDxyZWN0IHg9IjEyOCIgeT0iODIyIiB3aWR0aD0iMTM0IiBoZWlnaHQ9IjUiIHJ4PSIyLjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4yOCkiLz4KPC9zdmc+","hotspots":[{"id":"hs-back","action":"BACK","target":"BACK","xPercent":6,"yPercent":6.8,"widthPercent":11,"heightPercent":5},{"id":"hs-send-card","action":"OVERLAY","target":"send-sheet","overlayPosition":"BOTTOM_CENTER","closeOnClickOutside":true,"xPercent":6,"yPercent":84.5,"widthPercent":88,"heightPercent":6.8}]},"send-sheet":{"id":"send-sheet","name":"04 Quick Transfer Sheet","width":390,"height":430,"isOverlay":true,"overlayPosition":"BOTTOM_CENTER","closeOnClickOutside":true,"image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOTAiIGhlaWdodD0iNDMwIiB2aWV3Qm94PSIwIDAgMzkwIDQzMCI+CiAgPHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI0MzAiIHJ4PSIyOCIgZmlsbD0iIzE2MUMyRCIvPgogIDxyZWN0IHg9IjE2NyIgeT0iMTQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1IiByeD0iMi41IiBmaWxsPSIjNDc1NTY5Ii8+CiAgPHRleHQgeD0iMjQiIHk9IjU2IiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI4MDAiPlF1aWNrIFRyYW5zZmVyPC90ZXh0PgogIDx0ZXh0IHg9IjM2NiIgeT0iNTYiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiM5NEEzQjgiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyMCI+4pyVPC90ZXh0PgogIDwhLS0gUmVjaXBpZW50IC0tPgogIDxyZWN0IHg9IjI0IiB5PSI4MiIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI2OCIgcng9IjE2IiBmaWxsPSIjMEYxNzJBIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wOCkiLz4KICA8Y2lyY2xlIGN4PSI1OCIgY3k9IjExNiIgcj0iMjAiIGZpbGw9IiMwNkI2RDQiLz4KICA8dGV4dCB4PSI1OCIgeT0iMTIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlNLPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSIxMTEiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjYwMCI+U2FyYWggS2ltPC90ZXh0PgogIDx0ZXh0IHg9IjkyIiB5PSIxMzAiIGZpbGw9IiM2NDc0OEIiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiI+QHNhcmFoLmRlc2lnbiDigKIgSW5zdGFudDwvdGV4dD4KICA8IS0tIEFtb3VudCBCb3ggLS0+CiAgPHJlY3QgeD0iMjQiIHk9IjE3MCIgd2lkdGg9IjM0MiIgaGVpZ2h0PSIxMDQiIHJ4PSIxOCIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSJyZ2JhKDk5LDEwMiwyNDEsMC40NSkiLz4KICA8dGV4dCB4PSIxOTUiIHk9IjIwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj5BTU9VTlQ8L3RleHQ+CiAgPHRleHQgeD0iMTk1IiB5PSIyNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9IjgwMCI+JDI1MC4wMDwvdGV4dD4KICA8IS0tIENvbmZpcm0gQnV0dG9uIC0tPgogIDxyZWN0IHg9IjI0IiB5PSIzMDIiIHdpZHRoPSIzNDIiIGhlaWdodD0iNTgiIHJ4PSIxNiIgZmlsbD0iIzEwQjk4MSIvPgogIDx0ZXh0IHg9IjE5NSIgeT0iMzM3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI3MDAiPkNvbmZpcm0gJmFtcDsgU2VuZCAkMjUwIOKGkjwvdGV4dD4KICA8dGV4dCB4PSIxOTUiIHk9IjM5MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzY0NzQ4QiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIj5aZXJvIHRyYW5zZmVyIGZlZSDigKIgQXJyaXZlcyBpbiBzZWNvbmRzPC90ZXh0Pgo8L3N2Zz4=","hotspots":[{"id":"hs-close-sheet","action":"CLOSE_OVERLAY","target":"CLOSE","xPercent":84,"yPercent":6,"widthPercent":12,"heightPercent":12},{"id":"hs-confirm-send","action":"NAVIGATE","target":"success","xPercent":6,"yPercent":70,"widthPercent":88,"heightPercent":14}]},"success":{"id":"success","name":"05 Transfer Complete","width":390,"height":844,"image":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzOTAiIGhlaWdodD0iODQ0IiB2aWV3Qm94PSIwIDAgMzkwIDg0NCI+CiAgPHJlY3Qgd2lkdGg9IjM5MCIgaGVpZ2h0PSI4NDQiIGZpbGw9IiMwQjBGMTkiLz4KICA8dGV4dCB4PSIyOCIgeT0iMzQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCI+OTo0MTwvdGV4dD4KICA8Y2lyY2xlIGN4PSIxOTUiIGN5PSIyOTAiIHI9IjY0IiBmaWxsPSJyZ2JhKDE2LDE4NSwxMjksMC4xNCkiLz4KICA8Y2lyY2xlIGN4PSIxOTUiIGN5PSIyOTAiIHI9IjQ0IiBmaWxsPSIjMTBCOTgxIi8+CiAgPHBhdGggZD0iTTE3NSAyOTAgTDE4OSAzMDQgTDIxNyAyNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICA8dGV4dCB4PSIxOTUiIHk9IjQwNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iODAwIj5TZW50ICQyNTAuMDAhPC90ZXh0PgogIDx0ZXh0IHg9IjE5NSIgeT0iNDM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LWZhbWlseT0iSW50ZXIsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTUiPlNhcmFoIEtpbSByZWNlaXZlZCB5b3VyIHRyYW5zZmVyIGluc3RhbnRseS48L3RleHQ+CiAgPHJlY3QgeD0iNDQiIHk9IjQ4NiIgd2lkdGg9IjMwMiIgaGVpZ2h0PSIxMDYiIHJ4PSIxOCIgZmlsbD0iIzE2MUMyRCIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDYpIi8+CiAgPHRleHQgeD0iNjgiIHk9IjUyMiIgZmlsbD0iIzk0QTNCOCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIj5TdGF0dXM8L3RleHQ+CiAgPHRleHQgeD0iMzIyIiB5PSI1MjIiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiMzNEQzOTkiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+Q29tcGxldGVkPC90ZXh0PgogIDxsaW5lIHgxPSI2OCIgeTE9IjUzOSIgeDI9IjMyMiIgeTI9IjUzOSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDYpIi8+CiAgPHRleHQgeD0iNjgiIHk9IjU2OCIgZmlsbD0iIzk0QTNCOCIgZm9udC1mYW1pbHk9IkludGVyLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIj5SZWZlcmVuY2U8L3RleHQ+CiAgPHRleHQgeD0iMzIyIiB5PSI1NjgiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtZmFtaWx5PSJ1aS1tb25vc3BhY2UsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyI+I0ZQLTkyODQ8L3RleHQ+CiAgPHJlY3QgeD0iMjQiIHk9IjY5MCIgd2lkdGg9IjM0MiIgaGVpZ2h0PSI1OCIgcng9IjE2IiBmaWxsPSIjNjM2NkYxIi8+CiAgPHRleHQgeD0iMTk1IiB5PSI3MjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJJbnRlciwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCI+QmFjayB0byBIb21lPC90ZXh0PgogIDxyZWN0IHg9IjEyOCIgeT0iODIyIiB3aWR0aD0iMTM0IiBoZWlnaHQ9IjUiIHJ4PSIyLjUiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4yOCkiLz4KPC9zdmc+","hotspots":[{"id":"hs-done","action":"NAVIGATE","target":"home","xPercent":6,"yPercent":81.5,"widthPercent":88,"heightPercent":7.5}]}};
+    const START_SCREEN_ID = "welcome";
+    const canonicalViewport = {
+      width: 390,
+      height: 844,
+      aspectRatio: 0.462085
+    };
+
+    let isPrototypeStarted = false;
+    let currentScreenId = START_SCREEN_ID || (SCREEN_ORDER.length > 0 ? SCREEN_ORDER[0] : '');
+    let history = [];
+    let showHotspots = false;
+    let showRipples = true;
+    let scaleMode = 'fit-width';
+    let activeColor = '#ffffff';
+    let activeBg = 'rgba(255, 255, 255, 0.35)';
+    let activeGlow = 'rgba(255, 255, 255, 0.65)';
+    let activeOverlayScreenId = null;
+    let activeOverlayCanCloseOnClickOutside = true;
+    let autoTimer = null;
+    let lastTouchTimestamp = 0;
+
+    const screenImg = document.getElementById('current-screen-img');
+    const currentHotspotsContainer = document.getElementById('current-hotspots-container');
+    const protoOverlayBackdrop = document.getElementById('proto-overlay-backdrop');
+    const protoOverlaySheet = document.getElementById('proto-overlay-sheet');
+    const protoOverlayImg = document.getElementById('proto-overlay-img');
+    const protoOverlayHotspots = document.getElementById('proto-overlay-hotspots');
+
+    const manualOverlayContainer = document.getElementById('manual-overlay-container');
+    const manualOverlaySheet = document.getElementById('manual-overlay-sheet');
+    const manualOverlayImg = document.getElementById('manual-overlay-img');
+    const manualOverlayHotspots = document.getElementById('manual-overlay-hotspots');
+    const startScreenOverlay = document.getElementById('start-screen-overlay');
+    const btnStartPrototype = document.getElementById('btn-start-prototype');
+    const btnScaleWidth = document.getElementById('btn-scale-width');
+    const btnScaleBoth = document.getElementById('btn-scale-both');
+    const toggleRipples = document.getElementById('toggle-ripples');
+    const toggleHotspots = document.getElementById('toggle-hotspots');
+    const stage = document.getElementById('stage');
+    const wrapper = document.getElementById('screen-wrapper');
+
+    let protoDisplayType = 'app';
+    const btnProtoApp = document.getElementById('btn-proto-app');
+    const btnProtoWeb = document.getElementById('btn-proto-web');
+    const protoTypeHint = document.getElementById('proto-type-hint');
+
+    function applyProtoType() {
+      const isApp = protoDisplayType === 'app';
+      if (btnProtoApp) btnProtoApp.classList.toggle('active', isApp);
+      if (btnProtoWeb) btnProtoWeb.classList.toggle('active', !isApp);
+      if (protoTypeHint) {
+        protoTypeHint.textContent = isApp
+          ? 'Режим приложения: скрывает панели браузера для чистого тестирования интерфейса.'
+          : 'Режим сайта: естественное поведение браузера (для тестирования мобильных сайтов).';
+      }
+    }
+
+    if (btnProtoApp) btnProtoApp.addEventListener('click', () => { protoDisplayType = 'app'; applyProtoType(); });
+    if (btnProtoWeb) btnProtoWeb.addEventListener('click', () => { protoDisplayType = 'web'; applyProtoType(); });
+
+    function applyScaleMode() {
+      const isBoth = scaleMode === 'fit-both';
+      document.documentElement.className = isBoth ? 'mode-fit-both' : 'mode-fit-width';
+      document.body.className = isBoth ? 'mode-fit-both' : 'mode-fit-width';
+      if (stage) stage.className = 'mobile-stage ' + (isBoth ? 'mode-fit-both' : 'mode-fit-width');
+      if (wrapper) wrapper.className = 'screen-wrapper ' + (isBoth ? 'mode-fit-both' : 'mode-fit-width');
+      if (btnScaleWidth) btnScaleWidth.classList.toggle('active', !isBoth);
+      if (btnScaleBoth) btnScaleBoth.classList.toggle('active', isBoth);
+    }
+
+    if (btnScaleWidth) btnScaleWidth.addEventListener('click', () => { scaleMode = 'fit-width'; applyScaleMode(); });
+    if (btnScaleBoth) btnScaleBoth.addEventListener('click', () => { scaleMode = 'fit-both'; applyScaleMode(); });
+
+    function findScreen(targetId) {
+      if (!targetId) return null;
+      if (SCREENS[targetId]) return targetId;
+      const alt = targetId.includes(':') ? targetId.replace(/:/g, '_') : targetId.replace(/_/g, ':');
+      if (SCREENS[alt]) return alt;
+      for (const k of SCREEN_ORDER) {
+        if (SCREENS[k]?.id === targetId || SCREENS[k]?.id === alt) return k;
+      }
+      return null;
+    }
+
+    const touchCursor = document.createElement('div');
+    touchCursor.className = 'touch-cursor';
+    document.body.appendChild(touchCursor);
+
+    function updateTouchCursorStyle() {
+      if (!touchCursor) return;
+      touchCursor.style.background = activeBg;
+      touchCursor.style.border = '1px solid rgba(255,255,255,0.28)';
+      touchCursor.style.boxShadow = '0 0 8px ' + activeGlow;
+    }
+
+    let lastRippleTime = 0;
+    function createTapRipple(clientX, clientY) {
+      if (!showRipples) return;
+      const now = Date.now();
+      if (now - lastRippleTime < 60) return;
+      lastRippleTime = now;
+      const ripple = document.createElement('div');
+      ripple.className = 'tap-ripple';
+      ripple.style.left = clientX + 'px';
+      ripple.style.top = clientY + 'px';
+      ripple.style.background = activeBg;
+      ripple.style.border = '1px solid rgba(255,255,255,0.22)';
+      ripple.style.boxShadow = '0 0 8px ' + activeGlow;
+      document.body.appendChild(ripple);
+      setTimeout(() => { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 320);
+    }
+
+    let lastTrailX = 0;
+    let lastTrailY = 0;
+    let lastTrailTime = 0;
+
+    function createTrailDot(clientX, clientY) {
+      if (!showRipples) return;
+      const now = Date.now();
+      const dist = Math.hypot(clientX - lastTrailX, clientY - lastTrailY);
+      if (dist < 10 && (now - lastTrailTime < 30)) return;
+      lastTrailX = clientX;
+      lastTrailY = clientY;
+      lastTrailTime = now;
+
+      const dot = document.createElement('div');
+      dot.className = 'touch-trail';
+      dot.style.left = clientX + 'px';
+      dot.style.top = clientY + 'px';
+      dot.style.background = activeBg;
+      dot.style.boxShadow = '0 0 8px ' + activeGlow;
+      document.body.appendChild(dot);
+      setTimeout(() => { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 350);
+    }
+
+    function showTouchCursor(clientX, clientY) {
+      if (!showRipples || !isPrototypeStarted) return;
+      updateTouchCursorStyle();
+      touchCursor.style.left = clientX + 'px';
+      touchCursor.style.top = clientY + 'px';
+      touchCursor.classList.add('visible');
+    }
+
+    function moveTouchCursor(clientX, clientY) {
+      if (!showRipples || !isPrototypeStarted) return;
+      touchCursor.style.left = clientX + 'px';
+      touchCursor.style.top = clientY + 'px';
+      createTrailDot(clientX, clientY);
+    }
+
+    function hideTouchCursor() {
+      if (!touchCursor) return;
+      touchCursor.classList.remove('visible');
+    }
+
+    if (protoOverlayBackdrop) {
+      protoOverlayBackdrop.addEventListener('click', (e) => {
+        if (e.target === protoOverlayBackdrop && activeOverlayCanCloseOnClickOutside) {
+          closeOverlay();
+        }
+      });
+    }
+
+    const screenViewCurrent = document.getElementById('screen-view-current');
+    if (screenViewCurrent) {
+      screenViewCurrent.addEventListener('click', (e) => {
+        if (activeOverlayScreenId && manualOverlayContainer && manualOverlayContainer.classList.contains('visible')) {
+          if (!manualOverlayContainer.contains(e.target) && activeOverlayCanCloseOnClickOutside) {
+            closeOverlay();
+          }
+        }
+      });
+    }
+
+    function closeOverlay() {
+      activeOverlayScreenId = null;
+      if (protoOverlayBackdrop) {
+        protoOverlayBackdrop.className = 'proto-overlay-backdrop';
+        protoOverlayBackdrop.style.backgroundColor = 'transparent';
+        if (protoOverlayHotspots) protoOverlayHotspots.innerHTML = '';
+        if (protoOverlayImg) protoOverlayImg.src = '';
+      }
+      if (manualOverlayContainer) {
+        manualOverlayContainer.className = 'manual-overlay-container';
+        if (manualOverlayHotspots) manualOverlayHotspots.innerHTML = '';
+        if (manualOverlayImg) manualOverlayImg.src = '';
+      }
+    }
+
+    function openOverlay(targetScreenId, position, closeOnClickOutside, triggerHotspot) {
+      if (!targetScreenId) return;
+      const scrId = findScreen(targetScreenId) || targetScreenId;
+      const scr = SCREENS[scrId];
+      if (!scr) return;
+
+      activeOverlayScreenId = scrId;
+      activeOverlayCanCloseOnClickOutside = closeOnClickOutside !== false;
+
+      const currScr = SCREENS[currentScreenId];
+      const baseWidth = (currScr && currScr.width) ? currScr.width : canonicalViewport.width;
+      const baseHeight = (currScr && currScr.height) ? currScr.height : canonicalViewport.height;
+      const overlayWidth = scr.width || 379;
+      const overlayHeight = scr.height || 140;
+
+      // Exact proportion relative to base screen frame (e.g. 379 / 411 = 92.214%)
+      const exactWidthPercent = Math.min(100, Math.max(1, (overlayWidth / baseWidth) * 100));
+
+      const rawPos = (position || (triggerHotspot && triggerHotspot.overlayPosition) || (scr && scr.overlayPosition) || 'CENTER').toUpperCase();
+      const isManual = rawPos === 'MANUAL' || Boolean(triggerHotspot && (triggerHotspot.overlayAbsolutePosition || triggerHotspot.overlayRelativePosition));
+
+      // Close previous overlays
+      closeOverlay();
+      activeOverlayScreenId = scrId;
+      activeOverlayCanCloseOnClickOutside = closeOnClickOutside !== false;
+
+      const bg = (triggerHotspot && triggerHotspot.overlayBackground) || (scr && scr.overlayBackground);
+
+      if (isManual) {
+        if (!manualOverlayContainer) return;
+        let absX = 0;
+        let absY = 0;
+        if (triggerHotspot && triggerHotspot.overlayAbsolutePosition) {
+          absX = triggerHotspot.overlayAbsolutePosition.x;
+          absY = triggerHotspot.overlayAbsolutePosition.y;
+        } else if (triggerHotspot && triggerHotspot.overlayRelativePosition) {
+          const trigX = triggerHotspot.x !== undefined ? triggerHotspot.x : (((triggerHotspot.xPercent || 0) / 100) * baseWidth);
+          const trigY = triggerHotspot.y !== undefined ? triggerHotspot.y : (((triggerHotspot.yPercent || 0) / 100) * baseHeight);
+          absX = trigX + triggerHotspot.overlayRelativePosition.x;
+          absY = trigY + triggerHotspot.overlayRelativePosition.y;
+        } else if (triggerHotspot) {
+          absX = triggerHotspot.x !== undefined ? triggerHotspot.x : (((triggerHotspot.xPercent || 0) / 100) * baseWidth);
+          absY = triggerHotspot.y !== undefined ? triggerHotspot.y : (((triggerHotspot.yPercent || 0) / 100) * baseHeight);
+        }
+
+        const leftPct = (absX / baseWidth) * 100;
+        const topPct = (absY / baseHeight) * 100;
+
+        manualOverlayContainer.style.left = leftPct.toFixed(3) + '%';
+        manualOverlayContainer.style.top = topPct.toFixed(3) + '%';
+        manualOverlayContainer.style.width = exactWidthPercent.toFixed(3) + '%';
+        manualOverlayContainer.style.aspectRatio = overlayWidth + ' / ' + overlayHeight;
+
+        if (manualOverlayImg && scr.image) {
+          manualOverlayImg.src = scr.image;
+          manualOverlayImg.alt = scr.name || 'Overlay';
+        }
+        if (manualOverlayHotspots) {
+          manualOverlayHotspots.innerHTML = '';
+          renderHotspotsIntoContainer(scr.hotspots || [], manualOverlayHotspots);
+        }
+        manualOverlayContainer.className = 'manual-overlay-container visible';
+      } else {
+        if (!protoOverlayBackdrop || !protoOverlaySheet) return;
+        protoOverlaySheet.style.width = exactWidthPercent.toFixed(3) + '%';
+        protoOverlaySheet.style.maxWidth = '100%';
+        protoOverlaySheet.style.aspectRatio = overlayWidth + ' / ' + overlayHeight;
+
+        if (bg && bg !== 'transparent' && bg !== 'NONE') {
+          protoOverlayBackdrop.style.backgroundColor = bg;
+        } else {
+          protoOverlayBackdrop.style.backgroundColor = 'transparent';
+        }
+
+        let posClass = 'pos-center';
+        if (rawPos.startsWith('BOTTOM')) {
+          posClass = rawPos.includes('LEFT') ? 'pos-bottom-left' : (rawPos.includes('RIGHT') ? 'pos-bottom-right' : 'pos-bottom-center');
+        } else if (rawPos.startsWith('TOP')) {
+          posClass = rawPos.includes('LEFT') ? 'pos-top-left' : (rawPos.includes('RIGHT') ? 'pos-top-right' : 'pos-top-center');
+        }
+        protoOverlayBackdrop.className = 'proto-overlay-backdrop visible ' + posClass;
+
+        if (protoOverlayImg && scr.image) {
+          protoOverlayImg.src = scr.image;
+          protoOverlayImg.alt = scr.name || 'Overlay';
+        }
+        if (protoOverlayHotspots) {
+          protoOverlayHotspots.innerHTML = '';
+          renderHotspotsIntoContainer(scr.hotspots || [], protoOverlayHotspots);
+        }
+      }
+    }
+
+    function goBack() {
+      if (activeOverlayScreenId) {
+        closeOverlay();
+        return;
+      }
+      if (history.length > 0) {
+        let prev = history.pop();
+        while (prev && SCREENS[prev] && SCREENS[prev].autoTransition && history.length > 0) {
+          prev = history.pop();
+        }
+        if (prev && (!SCREENS[prev] || !SCREENS[prev].autoTransition)) {
+          renderScreen(prev, false, true);
+        }
+      }
+    }
+
+    function renderScreen(screenId, preserveScroll, isBack) {
+      let screen = SCREENS[screenId];
+      if (!screen) {
+        const alt = findScreen(screenId);
+        if (alt && SCREENS[alt]) { screenId = alt; screen = SCREENS[alt]; }
+      }
+      if (!screen && SCREEN_ORDER.length > 0) {
+        screenId = SCREEN_ORDER[0];
+        screen = SCREENS[screenId];
+      }
+      if (!screen) return;
+
+      closeOverlay();
+
+      if (!preserveScroll) {
+        window.scrollTo(0, 0);
+        if (wrapper) wrapper.scrollTop = 0;
+      }
+
+      currentScreenId = screenId;
+      try {
+        if (isBack && window.history.replaceState) {
+          window.history.replaceState({ screenId: screenId }, '', '#' + screenId);
+        } else if (window.history.pushState) {
+          window.history.pushState({ screenId: screenId }, '', '#' + screenId);
+        }
+      } catch (e) {}
+
+      if (screenImg) {
+        screenImg.src = screen.image || '';
+        screenImg.alt = screen.name || 'Screen';
+      }
+
+      renderHotspotsIntoContainer(screen.hotspots || [], currentHotspotsContainer);
+
+      // Auto transition timer
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      let autoTarget = screen.autoTransition && (screen.autoTransition.target || screen.autoTransition.destinationId);
+      let autoDelay = (screen.autoTransition && typeof screen.autoTransition.delayMs === 'number') ? screen.autoTransition.delayMs : 1500;
+
+      if (!autoTarget && screen.hotspots && screen.hotspots.length > 0) {
+        const delayHs = screen.hotspots.find(h => h.trigger === 'AFTER_TIMEOUT' || h.trigger === 'AFTER_DELAY' || h.action === 'AFTER_TIMEOUT' || h.action === 'AFTER_DELAY');
+        if (delayHs) {
+          autoTarget = delayHs.target || delayHs.destinationId;
+          if (typeof delayHs.delayMs === 'number') autoDelay = delayHs.delayMs;
+          else if (typeof delayHs.timeout === 'number') autoDelay = Math.round(delayHs.timeout * 1000);
+        }
+      }
+
+      if (isPrototypeStarted && autoTarget) {
+        autoTimer = setTimeout(() => {
+          const dest = findScreen(autoTarget);
+          if (dest && dest !== currentScreenId) {
+            const targetScreen = SCREENS[dest];
+            if (targetScreen && targetScreen.isOverlay) {
+              openOverlay(dest, targetScreen.overlayPosition, targetScreen.closeOnClickOutside);
+            } else {
+              history.push(currentScreenId);
+              renderScreen(dest);
+            }
+          }
+        }, autoDelay);
+      }
+    }
+
+    function executeHotspotAction(hs) {
+      if (!hs) return;
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+
+      if (hs.action === 'URL' || hs.url) {
+        const u = hs.url || hs.target;
+        if (u && u !== '#') window.open(u, '_blank');
+        return;
+      }
+
+      if (hs.action === 'CLOSE_OVERLAY' || hs.action === 'CLOSE' || (activeOverlayScreenId && (hs.target === 'CLOSE' || hs.target === 'BACK'))) {
+        closeOverlay();
+        return;
+      }
+
+      if (hs.action === 'BACK' || hs.target === 'BACK') {
+        goBack();
+        return;
+      }
+
+      if (hs.action === 'SCROLL_TO' || hs.action === 'SCROLL' || (typeof hs.scrollY === 'number' && hs.action !== 'NAVIGATE' && hs.action !== 'OVERLAY')) {
+        closeOverlay();
+        const baseH = (SCREENS[currentScreenId] && SCREENS[currentScreenId].height) || canonicalViewport.height;
+        const currentDisplayedH = screenImg.clientHeight || baseH;
+        const scale = baseH > 0 ? (currentDisplayedH / baseH) : 1;
+        const targetY = typeof hs.scrollY === 'number' ? hs.scrollY : 0;
+        if (scaleMode === 'fit-both' && wrapper) {
+          wrapper.scrollTo({ top: Math.round(targetY * scale), behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: Math.round(targetY * scale), behavior: 'smooth' });
+        }
+        return;
+      }
+
+      const resolved = findScreen(hs.target);
+      const isOverlayAction = hs.action === 'OVERLAY' || hs.action === 'OPEN_OVERLAY' || (resolved && SCREENS[resolved] && SCREENS[resolved].isOverlay);
+      if (isOverlayAction) {
+        openOverlay(resolved || hs.target, hs.overlayPosition || 'CENTER', hs.closeOnClickOutside !== false, hs);
+        return;
+      }
+
+      if (resolved && resolved !== currentScreenId) {
+        closeOverlay();
+        history.push(currentScreenId);
+        renderScreen(resolved);
+      }
+    }
+
+    function renderHotspotsIntoContainer(hotspots, container) {
+      container.innerHTML = '';
+      (hotspots || []).forEach(hs => {
+        const el = document.createElement('div');
+        el.className = 'hotspot' + (showHotspots ? ' visible-hint' : '');
+        el.dataset.id = hs.id || '';
+        el.dataset.target = hs.target || '';
+        el.dataset.action = hs.action || '';
+        el.style.left = (hs.xPercent !== undefined ? hs.xPercent : 0) + '%';
+        el.style.top = (hs.yPercent !== undefined ? hs.yPercent : 0) + '%';
+        el.style.width = (hs.widthPercent !== undefined ? hs.widthPercent : 10) + '%';
+        el.style.height = (hs.heightPercent !== undefined ? hs.heightPercent : 5) + '%';
+
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchMoved = false;
+
+        el.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchMoved = false;
+          }
+        }, { passive: true });
+
+        el.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches.length === 1) {
+            const dx = Math.abs(e.touches[0].clientX - touchStartX);
+            const dy = Math.abs(e.touches[0].clientY - touchStartY);
+            if (dx > 10 || dy > 10) touchMoved = true;
+          }
+        }, { passive: true });
+
+        el.addEventListener('touchend', (e) => {
+          if (!touchMoved) {
+            e.preventDefault();
+            lastTouchTimestamp = Date.now();
+            if (e.changedTouches && e.changedTouches[0]) {
+              createTapRipple(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+            }
+            executeHotspotAction(hs);
+          }
+        }, { passive: false });
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (Date.now() - lastTouchTimestamp < 500) return;
+          createTapRipple(e.clientX, e.clientY);
+          executeHotspotAction(hs);
+        });
+
+        container.appendChild(el);
+      });
+    }
+
+    function restartPrototype() {
+      if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+      isPrototypeStarted = false;
+      closeOverlay();
+      history = [];
+      window.scrollTo(0, 0);
+      const start = START_SCREEN_ID || (SCREEN_ORDER.length > 0 ? SCREEN_ORDER[0] : '');
+      if (start) {
+        try { window.history.replaceState({ screenId: start }, '', '#' + start); } catch(e){}
+        renderScreen(start);
+      }
+      if (startScreenOverlay) startScreenOverlay.classList.add('visible');
+    }
+
+    function startPrototype() {
+      isPrototypeStarted = true;
+      if (protoDisplayType === 'app' && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      if (startScreenOverlay) startScreenOverlay.classList.remove('visible');
+      const start = currentScreenId || START_SCREEN_ID || (SCREEN_ORDER.length > 0 ? SCREEN_ORDER[0] : '');
+      renderScreen(start);
+    }
+
+    btnStartPrototype.addEventListener('click', startPrototype);
+
+    // 3-Finger Tap: Returns to settings screen!
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 3) {
+        e.preventDefault();
+        restartPrototype();
+      }
+    }, { passive: false });
+
+    // Keyboard support
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') {
+        e.preventDefault();
+        restartPrototype();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        goBack();
+      } else if (e.key === 'Escape') {
+        closeOverlay();
+      }
+    });
+
+    // Color Swatches
+    const paletteRow = document.getElementById('palette-row');
+    if (paletteRow) {
+      paletteRow.addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-swatch');
+        if (!btn) return;
+        paletteRow.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeColor = btn.getAttribute('data-hex') || '#ffffff';
+        activeBg = btn.getAttribute('data-bg') || 'rgba(255,255,255,0.35)';
+        activeGlow = btn.getAttribute('data-glow') || 'rgba(255,255,255,0.65)';
+        updateTouchCursorStyle();
+      });
+    }
+
+    toggleRipples.addEventListener('change', () => { showRipples = toggleRipples.checked; });
+    toggleHotspots.addEventListener('change', () => {
+      showHotspots = toggleHotspots.checked;
+      document.querySelectorAll('.hotspot').forEach(h => {
+        if (showHotspots) h.classList.add('visible-hint');
+        else h.classList.remove('visible-hint');
+      });
+    });
+
+    // Close overlay on outside click
+    document.addEventListener('click', (e) => {
+      if (activeOverlayScreenId && activeOverlayCanCloseOnClickOutside) {
+        const clickedInsideManual = manualOverlayContainer && manualOverlayContainer.contains(e.target);
+        const clickedInsidePinned = protoOverlaySheet && protoOverlaySheet.contains(e.target);
+        const clickedInsideStart = startScreenOverlay && startScreenOverlay.contains(e.target);
+        if (!clickedInsideManual && !clickedInsidePinned && !clickedInsideStart) {
+          closeOverlay();
+        }
+      }
+    });
+
+    // Stage wheel forwarding in fit-both mode
+    if (stage) {
+      stage.addEventListener('wheel', (e) => {
+        if (scaleMode === 'fit-both' && wrapper) {
+          wrapper.scrollTop += e.deltaY;
+        }
+      }, { passive: true });
+    }
+
+    // Browser back button
+    window.addEventListener('popstate', (e) => {
+      if (!isPrototypeStarted) return;
+      if (activeOverlayScreenId) { closeOverlay(); return; }
+      const targetId = (e.state && e.state.screenId) ? e.state.screenId : (window.location.hash ? window.location.hash.substring(1) : null);
+      if (targetId && SCREENS[targetId] && targetId !== currentScreenId) {
+        renderScreen(targetId, false, true);
+      }
+    });
+
+    // Auto collapse browser address bar and enter fullscreen where supported on first touch
+    let hasRequestedAppMode = false;
+    function triggerAppMode() {
+      if (hasRequestedAppMode || protoDisplayType !== 'app') return;
+      hasRequestedAppMode = true;
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+      try { window.scrollTo(0, 1); } catch(e){}
+    }
+    window.addEventListener('touchstart', triggerAppMode, { passive: true, once: true });
+    window.addEventListener('click', triggerAppMode, { passive: true, once: true });
+
+    // Global Touch & Gesture Tracking for remote Zoom screen sharing
+    let isTouchActive = false;
+    let lastGlobalRippleTime = 0;
+
+    window.addEventListener('touchstart', (e) => {
+      if (!isPrototypeStarted) return;
+      if (e.touches && e.touches.length === 1) {
+        isTouchActive = true;
+        const t = e.touches[0];
+        lastTrailX = t.clientX;
+        lastTrailY = t.clientY;
+        lastTrailTime = Date.now();
+        showTouchCursor(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isPrototypeStarted || !isTouchActive) return;
+      if (e.touches && e.touches[0]) {
+        const t = e.touches[0];
+        moveTouchCursor(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      if (!isPrototypeStarted) return;
+      hideTouchCursor();
+      isTouchActive = false;
+      if (e.changedTouches && e.changedTouches[0]) {
+        const t = e.changedTouches[0];
+        const now = Date.now();
+        if (now - lastGlobalRippleTime > 80) {
+          lastGlobalRippleTime = now;
+          createTapRipple(t.clientX, t.clientY);
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchcancel', () => {
+      hideTouchCursor();
+      isTouchActive = false;
+    }, { passive: true });
+
+    // Global Mouse support (when testing on desktop/laptop)
+    let isMouseDown = false;
+    window.addEventListener('mousedown', (e) => {
+      if (!isPrototypeStarted) return;
+      if (Date.now() - lastTouchTimestamp < 600) return;
+      isMouseDown = true;
+      lastTrailX = e.clientX;
+      lastTrailY = e.clientY;
+      lastTrailTime = Date.now();
+      showTouchCursor(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPrototypeStarted || !isMouseDown) return;
+      moveTouchCursor(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!isPrototypeStarted || !isMouseDown) return;
+      isMouseDown = false;
+      hideTouchCursor();
+      const now = Date.now();
+      if (now - lastGlobalRippleTime > 80) {
+        lastGlobalRippleTime = now;
+        createTapRipple(e.clientX, e.clientY);
+      }
+    });
+
+    // Initialize
+    applyScaleMode();
+    renderScreen(currentScreenId);
+  </script>
+</body>
+</html>
