@@ -361,9 +361,9 @@
     }
 
     .live-phone-frame {
-      width: 300px;
-      height: 610px;
-      border-radius: 42px;
+      width: 301px;
+      height: 628px;
+      border-radius: 44px;
       padding: 10px;
       background: linear-gradient(145deg, #2b3548 0%, #0f172a 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -371,13 +371,23 @@
       position: relative;
     }
 
+    .live-phone-screen {
+      width: 281px;
+      height: 608px;
+      border-radius: 34px;
+      overflow: hidden;
+      background: #0b0f19;
+      position: relative;
+    }
+
     .live-phone-frame iframe {
-      width: 100%;
-      height: 100%;
+      width: 390px;
+      height: 844px;
       border: none;
-      border-radius: 32px;
       background: #0b0f19;
       display: block;
+      transform: scale(0.7205);
+      transform-origin: top left;
     }
 
     @media (max-width: 780px) {
@@ -780,7 +790,9 @@
         <div class="preview-showcase">
           <div class="phone-stage">
             <div class="live-phone-frame">
-              <iframe src="demo.html" title="FastPath Live Prototype Demo" loading="lazy"></iframe>
+              <div class="live-phone-screen">
+                <iframe src="demo.html?embed=1" title="FastPath Live Prototype Demo" scrolling="no" loading="lazy"></iframe>
+              </div>
             </div>
           </div>
           <div class="demo-copy">
@@ -801,7 +813,7 @@
             <a href="demo.html" target="_blank" class="btn btn-primary btn-lg" style="margin-top: 6px;">
               Open Fullscreen Demo ↗
             </a>
-            <div class="demo-hint">Tap “Start Prototype” inside the phone to test navigation &amp; overlays.</div>
+            <div class="demo-hint">Tap “Get Started” inside the phone to test navigation &amp; overlays.</div>
           </div>
         </div>
       </div>
